@@ -1,0 +1,45 @@
+@model State
+@{ViewData["Title"]="Контакты";var s=Model.Settings;var lat=double.Parse(s.MapLat,System.Globalization.CultureInfo.InvariantCulture);var lon=double.Parse(s.MapLon,System.Globalization.CultureInfo.InvariantCulture);var bbox=string.Join(",",new[]{lon-.04,lat-.025,lon+.04,lat+.025}.Select(v=>v.ToString(System.Globalization.CultureInfo.InvariantCulture)));var map=$"https://www.openstreetmap.org/export/embed.html?bbox={bbox}&layer=mapnik&marker={s.MapLat}%2C{s.MapLon}";}
+<section class="page-head">
+    <span class="eyebrow">МЫ РЯДОМ</span>
+    <h1>До природы —<br/>
+        <em>один звонок.</em>
+    </h1>
+    <p>Поможем выбрать домик, спланировать день и разобраться в деталях.</p>
+</section>
+<section class="section two-col compact">
+    <div>
+        <h2>Свяжитесь с нами</h2>
+        <a class="contact-phone" href="tel:@(new string(s.Phone.Where(c=>char.IsDigit(c)||c=='+').ToArray()))">@s.Phone ↗</a>
+        <p>
+            <a href="mailto:@s.Email">@s.Email</a>
+        </p>
+        <p>@s.Address</p>
+        <p class="hint">Администратор: 08:00–22:00, ежедневно. Все часы указаны по Самаре.</p>
+        <a class="button dark" href="tel:@(new string(s.Phone.Where(c=>char.IsDigit(c)||c=='+').ToArray()))">Позвонить администратору ↗</a>
+    </div>
+    <form method="post" action="/Contact" class="panel">@Html.AntiForgeryToken()<h2>Напишите нам</h2>
+        <label>Ваше имя<input name="name" minlength="2" maxlength="80" required autocomplete="name"/>
+        </label>
+        <label>Электронная почта<input name="email" type="email" maxlength="254" required autocomplete="email"/>
+        </label>
+        <label>Вопрос<textarea name="text" rows="4" minlength="10" maxlength="3000" required>
+            </textarea>
+        </label>
+        <label class="checkbox">
+            <input type="checkbox" name="consent" value="true" required/>
+            <span>Согласен на <a href="/privacy">обработку персональных данных</a>.</span>
+        </label>
+        <button class="button dark full">Отправить сообщение ↗</button>
+    </form>
+</section>
+<section class="section">
+    <div class="section-heading">
+        <h2>Как нас найти</h2>
+        <span>Уточните маршрут у администратора</span>
+    </div>
+    <p class="hint">Пока владелец не указал координаты базы, карта показывает пример расположения в Самаре.</p>
+    <iframe class="map" src="@map" title="Карта проезда" loading="lazy" referrerpolicy="no-referrer">
+    </iframe>
+    <p class="hint">Карта © участники OpenStreetMap. Для её загрузки нужен интернет.</p>
+</section>

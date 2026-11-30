@@ -1,0 +1,57 @@
+@model State
+@{var selected=int.TryParse(Context.Request.Query["serviceId"],out var id)?id:1;var extra=int.TryParse(Context.Request.Query["extra"],out var ex)?ex:0;var chosenDate=DateTime.TryParse(Context.Request.Query["date"],out var d)?d.ToString("yyyy-MM-dd"):Store.Now.AddDays(1).ToString("yyyy-MM-dd");var chosenHour=int.TryParse(Context.Request.Query["hour"],out var h0)?h0:12;var chosenGuests=int.TryParse(Context.Request.Query["guests"],out var g0)?Math.Clamp(g0,1,12):2;}
+<section class="section booking-layout compact">
+    <form action="/CreateBooking" method="post" class="panel booking-form" id="booking-form">@Html.AntiForgeryToken()<h2>
+            <span class="step">01</span> Место и время</h2>
+        <label>Где будем отдыхать?<select name="serviceId" id="service-select">@foreach(var s in Model.Services.Where(x=>x.Active&&!x.Extra)){<option value="@s.Id" data-price="@s.Price.ToString(System.Globalization.CultureInfo.InvariantCulture)" data-capacity="@s.Capacity" selected="@(selected==s.Id)">@s.Name · до @s.Capacity гостей</option>}</select>
+        </label>
+        <div class="form-grid">
+            <label>Дата<input type="date" name="date" id="booking-date" min="@Store.Now.ToString("yyyy-MM-dd")" max="@Store.Now.AddYears(1).ToString("yyyy-MM-dd")" value="@chosenDate" required/>
+            </label>
+            <label>Время начала<select name="hour" id="booking-hour">@for(int h=8;h<=21;h++){<option value="@h" selected="@(chosenHour==h)">@h.ToString("00"):00</option>}</select>
+            </label>
+            <label>Продолжительность<select name="duration" id="booking-duration">@for(int n=1;n<=12;n++){<option value="@n" selected="@(n==3)">@n ч.</option>}</select>
+            </label>
+            <label>Количество гостей<input type="number" id="booking-guests" name="guests" min="1" max="12" value="@chosenGuests" required/>
+            </label>
+        </div>
+        <p class="hint">Аренда с 08:00 до 22:00 · Время Самары, UTC+4</p>
+        <div class="availability" id="availability" role="status">Выберите место и дату для проверки занятости.</div>
+        <h2>
+            <span class="step">02</span> Дополните отдых</h2>
+        <div class="extras">@foreach(var s in Model.Services.Where(x=>x.Active&&x.Extra)){<label class="extra-option">
+                <input type="checkbox" name="extras" value="@s.Id" checked="@(s.Id==extra)" data-price="@s.Price.ToString(System.Globalization.CultureInfo.InvariantCulture)" data-unit="@(s.Id==4?"hour":s.Id==6?"guest":"booking")"/>
+                <span>
+                    <strong>@s.Name</strong>
+                    <small>@s.Description</small>
+                </span>
+                <b>@s.Price.ToString("N0") ₽<small>/ @(s.Id==4?"час":s.Id==6?"гость":"заказ")</small>
+                </b>
+            </label>}</div>
+        <h2>
+            <span class="step">03</span> Подтверждение</h2>
+        <label class="checkbox">
+            <input type="checkbox" name="consent" value="true" required/>
+            <span>Согласен с <a href="/about">правилами базы</a> и <a href="/privacy">обработкой персональных данных</a>.</span>
+        </label>@if(User.Identity?.IsAuthenticated==true){<button class="button dark full">Отправить заявку ↗</button>}else{<p class="hint">Для бронирования войдите или создайте аккаунт. Выбранные параметры сохранятся в этом браузере.</p>
+        <a href="/login" class="button dark full">Войти и забронировать ↗</a>}</form>
+    <aside class="booking-summary">
+        <span class="eyebrow">ВАШ ПЛАН НА ОТДЫХ</span>
+        <h2 id="summary-name">Отдых на природе</h2>
+        <img src="/images/booking-house.jpg" alt="Небольшой домик на берегу лесного озера"/>
+        <div class="summary-row">
+            <span>Аренда</span>
+            <b id="base-price">—</b>
+        </div>
+        <div class="summary-row">
+            <span>Дополнительные услуги</span>
+            <b id="extras-price">—</b>
+        </div>
+        <div class="summary-total">
+            <span>Итого</span>
+            <strong id="total-price">—</strong>
+        </div>
+        <p>Цена рассчитывается за весь выбранный интервал. Онлайн-оплата не требуется. Заявка резервирует время до решения менеджера.</p>
+        <p>После отправки следите за статусом в <a href="/account">личном кабинете</a>.</p>
+    </aside>
+</section>

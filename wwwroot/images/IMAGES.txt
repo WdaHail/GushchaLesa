@@ -1,0 +1,11 @@
+IMG_0816.PNG -> forest-hero.png
+IMG_0819.PNG -> lake-house-wide.png
+IMG_0822.PNG -> family-house-wide.png
+IMG_0817.JPG -> forest-house.jpg
+IMG_0821.JPG -> family-house.jpg
+IMG_0818.JPG -> about-lake-house.jpg
+IMG_0820.JPG -> lake-banner.jpg
+IMG_0815.JPG -> booking-house.jpg
+
+Изображения скопированы без изменения содержимого. Кадрирование на сайте выполняется CSS.
+Остальные фотографии сохранены из первой версии.

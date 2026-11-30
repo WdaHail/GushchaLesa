@@ -1,0 +1,32 @@
+@model State
+@{ViewData["Title"]="Услуги";}
+<section class="page-head">
+    <span class="eyebrow">ВЫБЕРИТЕ СВОЙ РИТМ</span>
+    <h1>Отдых, который<br/>
+        <em>подходит вам.</em>
+    </h1>
+    <p>Приезжайте на несколько часов. Соберите друзей или побудьте в тишине. Мы подготовили место, вы выбираете настроение.</p>
+</section>
+<section class="section compact">
+    <div class="section-heading">
+        <h2>Ваше место на природе</h2>
+        <span>Стоимость за час аренды</span>
+    </div>
+    <partial name="_ServiceCards" model="Model.Services.Where(x=>x.Active && !x.Extra)"/>
+</section>
+<section class="section">
+    <div class="section-heading">
+        <div>
+            <span class="eyebrow">МАЛЕНЬКИЕ ДОПОЛНЕНИЯ</span>
+            <h2>Чтобы было ещё лучше</h2>
+        </div>
+    </div>
+    <partial name="_ServiceCards" model="Model.Services.Where(x=>x.Active && x.Extra)"/>
+</section>
+<section class="section">
+    <h2>Подробности услуг</h2>@foreach(var s in Model.Services.Where(x=>x.Active)){<details id="service-@s.Id">
+        <summary>@s.Name · @s.Price.ToString("N0") ₽</summary>
+        <p>@s.Description</p>
+        <p>Вместимость: до @s.Capacity гостей. @(s.Extra?(s.Id==4?"Стоимость за каждый час. Баня резервируется эксклюзивно.":s.Id==6?"Стоимость на каждого гостя за одно бронирование.":"Стоимость за один заказ."):"Стоимость за каждый час. Объект резервируется целиком.")</p>
+        <a href="/booking?serviceId=@(s.Extra?1:s.Id)&extra=@(s.Extra?s.Id:0)" class="text-link">Выбрать даты ↗</a>
+    </details>}</section>

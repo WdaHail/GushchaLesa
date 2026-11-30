@@ -1,0 +1,54 @@
+@model State
+@{ var page=ViewData["Page"]?.ToString(); var s=Model.Settings; var tel=new string(s.Phone.Where(c=>char.IsDigit(c)||c=='+').ToArray()); }
+<!DOCTYPE html>
+<html lang="ru">
+    <head>
+        <meta charset="utf-8"/>
+        <meta name="viewport" content="width=device-width, initial-scale=1"/>
+        <meta name="description" content="@s.Name — отдых среди сосен. Домики, баня, беседки и бронирование онлайн."/>
+        <title>@ViewData["Title"] — @s.Name</title>
+        <link rel="stylesheet" href="~/css/site.css" asp-append-version="true"/>
+        <script src="~/js/site.js" asp-append-version="true" defer>
+        </script>
+    </head>
+    <body>
+        <div class="topline">
+            <span>БЛИЖЕ К ПРИРОДЕ. БЛИЖЕ ДРУГ К ДРУГУ.</span>
+            <span>Бронирование ежедневно · 08:00–22:00</span>
+        </div>
+        <header class="header">
+            <a href="/" class="brand" aria-label="@s.Name — главная">
+                <span class="brand-icon">♧</span>
+                <span>@s.Name<small>БАЗА ОТДЫХА</small>
+                </span>
+            </a>
+            <button class="menu-toggle" aria-label="Открыть меню" aria-expanded="false">☰</button>
+            <nav class="nav" aria-label="Главное меню">
+                @foreach(var link in new[]{("About","О базе"),("Services","Услуги"),("Booking","Бронирование"),("Reviews","Отзывы"),("Contacts","Контакты")}) {<a class="@(page==link.Item1?"active":"")" href="/@link.Item1.ToLowerInvariant()">@link.Item2</a>}
+                <a href="/account" class="account-link">Личный кабинет ↗</a>
+            </nav>
+            <a class="call" href="tel:@tel">↗ Позвонить</a>
+        </header>
+        <main id="main">
+            @if(TempData["Notice"] is string notice){<div class="notice" role="status">@notice</div>}
+            @if(TempData["Error"] is string error){<div class="notice error" role="alert">@error</div>}
+            @RenderBody()
+        </main>
+        <footer>
+            <div class="footer-top">
+                <a class="brand" href="/">
+                    <span class="brand-icon">♧</span>
+                    <span>@s.Name<small>ВАШИ МАЛЕНЬКИЕ КАНИКУЛЫ</small>
+                    </span>
+                </a>
+                <p>Хороший отдых начинается<br/>с простого решения — поехать.</p>
+                <a class="button light" href="/booking">Выбрать свой отдых ↗</a>
+            </div>
+            <div class="footer-bottom">
+                <span>© @Store.Now.Year @s.Name</span>
+                <a href="/privacy">Правовая информация</a>
+                <a href="/contacts">Контакты</a>@if(!string.IsNullOrWhiteSpace(s.SocialUrl)){<a href="@s.SocialUrl" target="_blank" rel="noopener">Мы в соцсетях ↗</a>}<span>Учебный проект для практики в колледже</span>@if(User.IsInRole("Admin")||User.IsInRole("Manager")){<a href="/admin">Панель управления</a>}</div>
+            <p class="demo-note">Демонстрационный проект. Название, фотографии, цены и контакты — примеры; замените перед запуском.</p>
+        </footer>
+    </body>
+</html>

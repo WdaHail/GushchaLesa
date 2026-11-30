@@ -1,0 +1,53 @@
+@model State
+@{ViewData["Title"]="Личный кабинет";var me=Model.Users.Single(x=>x.Id==User.FindFirstValue(ClaimTypes.NameIdentifier));var bookings=Model.Bookings.Where(x=>x.UserId==me.Id).OrderByDescending(x=>x.Created).ToList();}
+<section class="page-head">
+    <span class="eyebrow">ЛИЧНЫЙ КАБИНЕТ</span>
+    <h1>Здравствуйте,<br/>
+        <em>@me.Name.</em>
+    </h1>
+    <div class="inline-actions">
+        <a href="/booking" class="button dark">Новый отдых ↗</a>@if(me.Role!="User"){<a href="/admin" class="text-link">Панель управления ↗</a>}<form action="/Logout" method="post">@Html.AntiForgeryToken()<button class="text-button">Выйти</button>
+        </form>
+    </div>
+</section>
+<section class="section compact">
+    <div class="section-heading">
+        <h2>Мои бронирования</h2>
+        <span>@bookings.Count заявок</span>
+    </div>@if(bookings.Count==0){<div class="empty">
+        <span>↗</span>
+        <h3>Ваш отдых ещё впереди</h3>
+        <p>Выберите домик, дату и любимые дополнения.</p>
+        <a href="/booking" class="text-link">Спланировать поездку ↗</a>
+    </div>}else{<div class="booking-list">@foreach(var b in bookings){<article class="booking-item">
+            <div>
+                <span class="badge @(b.Status=="Отменено"?"muted":b.Status=="Подтверждено"?"green":"")">@b.Status</span>
+                <h3>@b.ServiceName</h3>
+                <p>@b.Start.ToString("dd.MM.yyyy") · @b.Start.ToString("HH:mm")–@b.End.ToString("HH:mm") · @b.Guests гостей</p>
+                <p class="hint">@(string.IsNullOrEmpty(b.Extras)?"Без дополнительных услуг":b.Extras)</p>
+                <small>Заявка № @b.Id</small>
+            </div>
+            <div>
+                <strong class="booking-price">@b.Total.ToString("N0") ₽</strong>@if(b.Start>Store.Now&&b.Status!="Отменено"){<form method="post" action="/CancelBooking" data-confirm="Отменить бронирование?">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@b.Id"/>
+                    <button class="text-button">Отменить</button>
+                </form>}</div>
+        </article>}</div>}<div class="panel notification">
+        <h3>Уведомления</h3>@if(bookings.Count==0){<p>Уведомления о бронированиях будут появляться здесь.</p>}else{@foreach(var b in bookings.Take(5)){<p>Заявка № @b.Id: <strong>@b.Status</strong>. @(b.Status=="Подтверждено"?"Ждём вас на базе!":b.Status=="Отменено"?"Время освобождено.":"Менеджер проверит вашу заявку.")</p>}}@foreach(var r in Model.Reviews.Where(x=>x.UserId==me.Id)){<p>Ваш отзыв: @(r.Approved?"опубликован":"ожидает модерации").</p>}</div>
+</section>
+<section class="section compact">
+    <form action="/Profile" method="post" class="panel profile">@Html.AntiForgeryToken()<h2>Мой профиль</h2>
+        <p class="hint">@me.Email · Роль: @(me.Role=="Admin"?"Администратор":me.Role=="Manager"?"Менеджер":"Гость")</p>
+        <div class="form-grid">
+            <label>Имя<input name="name" value="@me.Name" required minlength="2" maxlength="80"/>
+            </label>
+            <label>Телефон<input name="phone" type="tel" value="@me.Phone" required maxlength="30"/>
+            </label>
+            <label>Текущий пароль<input type="password" name="currentPassword" autocomplete="current-password" maxlength="128"/>
+            </label>
+            <label>Новый пароль<input type="password" name="newPassword" autocomplete="new-password" minlength="12" maxlength="128"/>
+            </label>
+        </div>
+        <p class="hint">Оставьте поля паролей пустыми, если менять пароль не нужно.</p>
+        <button class="button dark">Сохранить изменения</button>
+    </form>
+</section>

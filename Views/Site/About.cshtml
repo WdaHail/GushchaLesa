@@ -1,0 +1,37 @@
+@model State
+@{ViewData["Title"]="О базе";}
+<section class="page-head">
+    <span class="eyebrow">ЗНАКОМЬТЕСЬ, @Model.Settings.Name.ToUpperInvariant()</span>
+    <h1>Место для своих.<br/>
+        <em>И для себя.</em>
+    </h1>
+    <p>@Model.Settings.About</p>
+</section>
+<div class="about-photo">
+    <img src="/images/about-lake-house.jpg" alt="Деревянный дом с террасой у воды"/>
+</div>
+<section class="section two-col">
+    <div>
+        <span class="eyebrow">НАША ИДЕЯ</span>
+        <h2>Ближе к простому</h2>
+        <p class="lead">Мы хотим, чтобы отдых на природе оставался простым и комфортным. Тёплый дом, свежий воздух и близкие рядом — всё, что нужно для маленькой перезагрузки.</p>
+        <p>История базы и подробности об инфраструктуре появятся здесь после заполнения владельцем. А пока выберите подходящий формат отдыха в каталоге.</p>
+        <a href="/services" class="text-link">Посмотреть услуги ↗</a>
+    </div>
+    <div class="panel">
+        <h3>Всё для спокойного отдыха</h3>
+        <ul class="simple-list">
+            <li>Деревянные домики с террасами</li>
+            <li>Беседка для компании и зона барбекю</li>
+            <li>Баня на дровах</li>
+            <li>Прогулки у воды и аренда инвентаря</li>
+            <li>Питание по предварительному заказу</li>
+        </ul>
+    </div>
+</section>
+<section class="section rules">
+    <span class="eyebrow">ЗАБОТА ДРУГ О ДРУГЕ</span>
+    <h2>Правила хорошего отдыха</h2>
+    <p class="lead preserve">@Model.Settings.Rules</p>
+    <p>Время в бронированиях указано по Самаре (UTC+4). Заявка считается согласованной после подтверждения менеджером. Онлайн-оплата не предусмотрена; порядок оплаты уточните у администратора.</p>
+</section>

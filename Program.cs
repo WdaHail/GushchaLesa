@@ -1,0 +1,1 @@
+AppHost.Build(args).Run();

@@ -1,0 +1,5 @@
+@model State
+@{var lat=double.Parse(Model.Settings.MapLat,System.Globalization.CultureInfo.InvariantCulture);var lon=double.Parse(Model.Settings.MapLon,System.Globalization.CultureInfo.InvariantCulture);var bbox=string.Join(",",new[]{lon-.04,lat-.025,lon+.04,lat+.025}.Select(v=>v.ToString(System.Globalization.CultureInfo.InvariantCulture)));var map=$"https://www.openstreetmap.org/export/embed.html?bbox={bbox}&layer=mapnik&marker={Model.Settings.MapLat}%2C{Model.Settings.MapLon}";}
+<iframe class="map" src="@map" title="Карта проезда" loading="lazy" referrerpolicy="no-referrer">
+</iframe>
+<p class="hint">Карта © участники OpenStreetMap. До заполнения владельцем карта показывает демонстрационное расположение в Самаре. Нужен интернет.</p>

@@ -1,0 +1,10 @@
+@model State
+@{ViewData["Title"]="Бронирование";var selected=int.TryParse(Context.Request.Query["serviceId"],out var id)?id:1;var extra=int.TryParse(Context.Request.Query["extra"],out var ex)?ex:0;var chosenDate=DateTime.TryParse(Context.Request.Query["date"],out var d)?d.ToString("yyyy-MM-dd"):Store.Now.AddDays(1).ToString("yyyy-MM-dd");var chosenHour=int.TryParse(Context.Request.Query["hour"],out var h0)?h0:12;var chosenGuests=int.TryParse(Context.Request.Query["guests"],out var g0)?Math.Clamp(g0,1,12):2;}
+<section class="page-head">
+    <span class="eyebrow">МАЛЕНЬКИЕ КАНИКУЛЫ НАЧИНАЮТСЯ ЗДЕСЬ</span>
+    <h1>Давайте планировать<br/>
+        <em>хорошие выходные.</em>
+    </h1>
+    <p>Выберите место и время. Мы проверим заявку и подтвердим её в личном кабинете.</p>
+</section>
+<partial name="_BookingForm" model="Model"/>

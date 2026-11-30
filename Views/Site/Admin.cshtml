@@ -1,0 +1,202 @@
+@model State
+@{ViewData["Title"]="Панель управления";bool admin=User.IsInRole("Admin");var settings=Model.Settings;var day=DateTime.TryParse(Context.Request.Query["day"],out var day0)?day0.Date:Store.Now.Date;var filter=Context.Request.Query["status"].ToString();var list=Model.Bookings.Where(b=>string.IsNullOrEmpty(filter)||b.Status==filter).OrderByDescending(b=>b.Start).ToList();}
+<section class="page-head admin-head">
+    <span class="eyebrow">@(admin?"АДМИНИСТРАТОР":"МЕНЕДЖЕР")</span>
+    <h1>Всё под контролем.</h1>
+    <nav class="admin-nav">
+        <a href="#bookings">Бронирования</a>
+        <a href="#calendar">Календарь</a>
+        <a href="#reviews">Отзывы</a>
+        <a href="#messages">Обращения</a>@if(admin){<a href="#services">Услуги</a>
+        <a href="#users">Пользователи</a>
+        <a href="#settings">Контент и настройки</a>}</nav>
+</section>
+<section class="section compact">
+    <div class="stats">
+        <div>
+            <strong>@Model.Bookings.Count(b=>b.Status=="Ожидает подтверждения")</strong>
+            <span>Новых заявок</span>
+        </div>
+        <div>
+            <strong>@Model.Bookings.Count(b=>b.Status=="Подтверждено"&&b.End>=Store.Now)</strong>
+            <span>Предстоящих визитов</span>
+        </div>
+        <div>
+            <strong>@Model.Reviews.Count(r=>!r.Approved)</strong>
+            <span>Отзывов на проверке</span>
+        </div>
+        <div>
+            <strong>@Model.Messages.Count(m=>!m.Handled)</strong>
+            <span>Новых обращений</span>
+        </div>
+    </div>
+</section>
+<section class="section compact" id="bookings">
+    <h2>Бронирования</h2>
+    <form class="filter" method="get" action="/admin#bookings">
+        <label>Статус<select name="status">
+                <option value="">Все заявки</option>@foreach(var st in new[]{"Ожидает подтверждения","Подтверждено","Отменено"}){<option selected="@(filter==st)">@st</option>}</select>
+        </label>
+        <button class="button dark">Показать</button>
+    </form>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Заявка / гость</th>
+                    <th>Место и услуги</th>
+                    <th>Дата и время</th>
+                    <th>Стоимость</th>
+                    <th>Статус / действия</th>
+                </tr>
+            </thead>
+            <tbody>@foreach(var b in list){var u=Model.Users.FirstOrDefault(x=>x.Id==b.UserId);<tr>
+                    <td>
+                        <b>@b.Id</b>
+                        <br/>@u?.Name<br/>
+                        <small>@u?.Email<br/>@u?.Phone</small>
+                    </td>
+                    <td>@b.ServiceName<br/>
+                        <small>@b.Guests гостей · @b.Extras</small>
+                    </td>
+                    <td>@b.Start.ToString("dd.MM.yyyy")<br/>@b.Start.ToString("HH:mm")–@b.End.ToString("HH:mm")</td>
+                    <td>@b.Total.ToString("N0") ₽</td>
+                    <td>
+                        <span class="badge">@b.Status</span>
+                        <form action="/BookingStatus" method="post">@Html.AntiForgeryToken()<input name="id" type="hidden" value="@b.Id"/>
+                            <div class="inline-actions">@if(b.Status!="Подтверждено"&&b.Start>Store.Now){<button name="status" value="Подтверждено" class="small-button">Подтвердить</button>}@if(b.Status!="Отменено"){<button name="status" value="Отменено" class="small-button danger">Отменить</button>}</div>
+                        </form>
+                    </td>
+                </tr>}@if(list.Count==0){<tr>
+                    <td colspan="5">Заявок пока нет.</td>
+                </tr>}</tbody>
+        </table>
+    </div>
+</section>
+<section class="section" id="calendar">
+    <h2>Календарь занятости</h2>
+    <form action="/admin#calendar" method="get" class="filter">
+        <label>Дата<input type="date" name="day" value="@day.ToString("yyyy-MM-dd")"/>
+        </label>
+        <button class="button dark">Открыть день</button>
+    </form>
+    <div class="calendar-list">@foreach(var service in Model.Services.Where(s=>!s.Extra||s.Id==4)){<div class="calendar-row">
+            <strong>@service.Name</strong>
+            <div>@{var occupied=Model.Bookings.Where(b=>b.Status!="Отменено"&&(b.ServiceId==service.Id||b.ExtraIds.Contains(service.Id))&&b.Start<day.AddDays(1)&&b.End>day).OrderBy(b=>b.Start).ToList();}@if(occupied.Count==0){<span class="hint">Свободно с 08:00 до 22:00</span>}@foreach(var b in occupied){<span class="calendar-slot">@b.Start.ToString("HH:mm")–@b.End.ToString("HH:mm") · №@b.Id · @b.Status</span>}</div>
+            </div>}</div>
+    </section>
+    <section class="section compact" id="reviews">
+        <h2>Отзывы @(admin?"и модерация":"гостей")</h2>@if(Model.Reviews.Count==0){<p class="hint">Отзывов пока нет.</p>}@foreach(var r in Model.Reviews.OrderByDescending(x=>x.Created)){<article class="panel admin-review">
+            <strong>@r.Name · @r.Rating / 5</strong>
+            <span class="badge">@(r.Approved?"Опубликован":"На проверке")</span>
+            <p class="preserve">@r.Text</p>@if(admin){<form action="/Moderate" method="post">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@r.Id"/>
+                <button class="small-button" name="action" value="@(r.Approved?"hide":"approve")">@(r.Approved?"Скрыть":"Опубликовать")</button>
+                <button class="small-button danger" name="action" value="delete">Удалить</button>
+            </form>}</article>}</section>
+    <section class="section" id="messages">
+        <h2>Обращения</h2>@if(Model.Messages.Count==0){<p class="hint">Новых обращений нет.</p>}@foreach(var m in Model.Messages.OrderBy(m=>m.Handled).ThenByDescending(m=>m.Id)){<article class="panel admin-review">
+            <strong>@m.Name</strong> · <a href="mailto:@m.Email">@m.Email</a>
+            <span class="badge">@(m.Handled?"Обработано":"Новое")</span>
+            <p class="preserve">@m.Text</p>@if(!m.Handled){<form action="/HandleMessage" method="post">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@m.Id"/>
+                <button class="small-button">Отметить обработанным</button>
+            </form>}</article>}</section>
+    @if(admin){
+    <section class="section compact" id="services">
+        <h2>Услуги</h2>@foreach(var s in Model.Services){<details>
+            <summary>@s.Name · @(s.Active?"В каталоге":"Скрыта")</summary>
+            <form action="/SaveService" method="post">@Html.AntiForgeryToken()<input name="id" type="hidden" value="@s.Id"/>
+                <label>Название<input name="name" value="@s.Name" required maxlength="100"/>
+                </label>
+                <label>Описание<textarea name="description" required maxlength="1000">@s.Description</textarea>
+                </label>
+                <div class="form-grid">
+                    <label>Цена, ₽<input name="price" type="number" min="0" max="1000000" step="1" value="@s.Price.ToString("0",System.Globalization.CultureInfo.InvariantCulture)" required/>
+                    </label>
+                    <label>Вместимость<input name="capacity" type="number" min="1" max="200" value="@s.Capacity" required/>
+                    </label>
+                </div>
+                <p class="hint">Единица цены: @(s.Extra?(s.Id==4?"за час":s.Id==6?"за гостя":"за заказ"):"за час"). Тип существующей услуги сохраняется.</p>
+                <label class="checkbox">
+                    <input type="checkbox" name="active" value="true" checked="@s.Active"/>Показывать в каталоге</label>
+                <button class="button dark">Сохранить</button>
+            </form>
+            <form action="/DeleteService" method="post" data-confirm="Удалить услугу из каталога?">@Html.AntiForgeryToken()<input name="id" value="@s.Id" type="hidden"/>
+                <button class="text-button danger">Удалить услугу</button>
+            </form>
+        </details>}<details>
+            <summary>+ Добавить услугу</summary>
+            <form action="/SaveService" method="post">@Html.AntiForgeryToken()<label>Название<input name="name" minlength="3" maxlength="100" required/>
+                </label>
+                <label>Описание<textarea name="description" minlength="10" maxlength="1000" required>
+                    </textarea>
+                </label>
+                <div class="form-grid">
+                    <label>Цена, ₽<input name="price" type="number" min="0" max="1000000" required/>
+                    </label>
+                    <label>Вместимость<input name="capacity" type="number" value="6" min="1" max="200" required/>
+                    </label>
+                </div>
+                <label class="checkbox">
+                    <input type="checkbox" name="extra" value="true"/>Дополнительная услуга (стоимость за заказ). Иначе — объект с почасовой арендой.</label>
+                <input type="hidden" name="active" value="true"/>
+                <button class="button dark">Добавить</button>
+            </form>
+        </details>
+    </section>
+    <section class="section" id="users">
+        <h2>Пользователи и роли</h2>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Пользователь</th>
+                        <th>Контакты</th>
+                        <th>Роль</th>
+                    </tr>
+                </thead>
+                <tbody>@foreach(var u in Model.Users){<tr>
+                        <td>@u.Name</td>
+                        <td>@u.Email<br/>@u.Phone</td>
+                        <td>
+                            <form action="/SetRole" method="post" class="role-form">@Html.AntiForgeryToken()<input name="id" value="@u.Id" type="hidden"/>
+                                <select name="role">@foreach(var role in new[]{"User","Manager","Admin"}){<option value="@role" selected="@(u.Role==role)">@(role=="User"?"Пользователь":role=="Manager"?"Менеджер":"Администратор")</option>}</select>
+                                <button class="small-button">Сохранить</button>
+                            </form>
+                        </td>
+                    </tr>}</tbody>
+            </table>
+        </div>
+        <p class="hint">Создать менеджера: зарегистрируйте обычный аккаунт, затем назначьте ему роль. Собственную роль изменить нельзя.</p>
+    </section>
+    <section class="section compact" id="settings">
+        <form action="/SaveSettings" method="post" class="panel">@Html.AntiForgeryToken()<h2>Контент и настройки</h2>
+            <div class="form-grid">
+                <label>Название базы<input name="name" value="@settings.Name" maxlength="100" required/>
+                </label>
+                <label>Заголовок главной страницы<input name="tagline" value="@settings.Tagline" maxlength="200" required/>
+                </label>
+            </div>
+            <label>Описание и история базы<textarea name="about" rows="5" maxlength="5000">@settings.About</textarea>
+            </label>
+            <label>Правила<textarea name="rules" rows="4" maxlength="3000">@settings.Rules</textarea>
+            </label>
+            <div class="form-grid">
+                <label>Телефон<input name="phone" value="@settings.Phone" required maxlength="30"/>
+                </label>
+                <label>Почта<input name="email" type="email" value="@settings.Email" required maxlength="254"/>
+                </label>
+            </div>
+            <label>Адрес<input name="address" value="@settings.Address" maxlength="500"/>
+            </label>
+            <div class="form-grid">
+                <label>Широта (через точку)<input name="mapLat" value="@settings.MapLat" required/>
+                </label>
+                <label>Долгота (через точку)<input name="mapLon" value="@settings.MapLon" required/>
+                </label>
+            </div>
+            <label>Ссылка на соцсеть (https://)<input name="socialUrl" type="url" value="@settings.SocialUrl" maxlength="500"/>
+            </label>
+            <button class="button dark">Сохранить настройки</button>
+        </form>
+    </section>
+    }

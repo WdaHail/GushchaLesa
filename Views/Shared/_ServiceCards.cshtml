@@ -1,0 +1,20 @@
+@model IEnumerable<Service>
+<div class="cards">
+    @foreach(var item in Model){<article class="service-card">
+        <a href="/services#service-@item.Id" class="card-image">
+            <img src="/images/@item.Image" alt="@item.Name" loading="lazy"/>
+            <span class="photo-label">@(item.Extra?"ДОПОЛНИТЕ ОТДЫХ":"ВАШЕ МЕСТО НА ПРИРОДЕ")</span>
+        </a>
+        <div class="card-body">
+            <div class="card-meta">@(item.Extra?"Для вашего комфорта":$"До {item.Capacity} гостей")<span>Круглый год</span>
+            </div>
+            <h3>@item.Name</h3>
+            <p>@item.Description</p>
+            <div class="card-bottom">
+                <span>
+                    <strong>@item.Price.ToString("N0") ₽</strong> / @(item.Extra?(item.Id==4?"час":item.Id==6?"гость":"заказ"):"час")</span>
+                <a class="circle-link" href="/booking?serviceId=@(item.Extra?1:item.Id)&extra=@(item.Extra?item.Id:0)" aria-label="Забронировать: @item.Name">↗</a>
+            </div>
+        </div>
+    </article>}
+</div>

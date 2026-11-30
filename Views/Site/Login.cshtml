@@ -1,0 +1,35 @@
+@model State
+@{ViewData["Title"]="Вход и регистрация";}
+<section class="page-head">
+    <span class="eyebrow">ВАШ ЛИЧНЫЙ УГОЛОК</span>
+    <h1>Рады вам.<br/>
+        <em>Снова и впервые.</em>
+    </h1>
+    <p>Сохраняйте планы, следите за бронированиями и делитесь впечатлениями.</p>
+</section>
+<section class="section two-col compact">
+    <form class="panel" method="post" action="/SignIn">@Html.AntiForgeryToken()<h2>Войти</h2>
+        <label>Электронная почта<input type="email" name="email" required maxlength="254" autocomplete="username"/>
+        </label>
+        <label>Пароль<input type="password" name="password" required maxlength="128" autocomplete="current-password"/>
+        </label>
+        <button class="button dark full">Войти в кабинет ↗</button>
+        <p class="hint">Если вы забыли пароль, свяжитесь с администратором базы.</p>
+    </form>
+    <form class="panel" method="post" action="/Register">@Html.AntiForgeryToken()<h2>Впервые у нас?</h2>
+        <label>Ваше имя<input name="name" required minlength="2" maxlength="80" autocomplete="name"/>
+        </label>
+        <label>Электронная почта<input type="email" name="email" required maxlength="254" autocomplete="email"/>
+        </label>
+        <label>Телефон<input name="phone" type="tel" required maxlength="30" autocomplete="tel" placeholder="+7 (999) 123-45-67"/>
+        </label>
+        <label>Пароль<input type="password" name="password" minlength="12" maxlength="128" required autocomplete="new-password"/>
+            <small>Не менее 12 символов</small>
+        </label>
+        <label class="checkbox">
+            <input type="checkbox" name="consent" value="true" required/>
+            <span>Согласен на <a href="/privacy">обработку персональных данных</a>.</span>
+        </label>
+        <button class="button dark full">Создать аккаунт ↗</button>
+    </form>
+</section>
